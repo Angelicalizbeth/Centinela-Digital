@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Investigación — Centinela Digital{% endblock %}
+{% block encabezado %}Investigación sobre violencia escolar y estrés{% endblock %}
+{% block subtitulo %}<p>Marco conceptual, impacto en la salud y protocolos de prevención.</p>{% endblock %}
+{% block contenido %}
+<div class="c" style="margin-bottom:1rem;">
+  <h3>Resumen de la investigación</h3>
+  <p>Centinela Digital surge como una herramienta preventiva y de atención temprana frente a la violencia escolar. La exposición continua a agresiones físicas, verbales, sociales o digitales activa de manera sostenida el eje hipotálamo-hipófisis-suprarrenal (HPA), generando sobrecarga alostática y afectando el rendimiento académico, el sueño y la salud emocional.</p>
+  <a href="{{ url_for('static', filename='docs/Investigacion_estres.pdf') }}" download class="btn">Descargar PDF completo</a>
+</div>
+<div class="c">
+  <iframe src="{{ url_for('static', filename='docs/Investigacion_estres.pdf') }}" width="100%" height="620" style="border:1px solid var(--neutral-mid); border-radius:6px;"></iframe>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Seguimiento y apoyo — Centinela Digital{% endblock %}
+{% block encabezado %}Seguimiento / Apoyo{% endblock %}
+{% block contenido %}
+<div class="formulario">
+  <form action="{{ url_for('guardar_seguimiento') }}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Folio del reporte (opcional)</label>
+    <input type="text" name="folio" placeholder="Ejemplo: CD-1A2B3C4D">
+    <label>Nombre del usuario</label>
+    <input type="text" name="nombre_usuario" value="{{ session.get('nombre', '') }}" required>
+    <label>¿Cómo va tu situación actualmente?</label>
+    <select name="estado_caso"><option>Mejoró</option><option>Continúa igual</option><option>Empeoró</option></select>
+    <label>¿El problema continúa?</label>
+    <select name="continua_problema"><option>Sí</option><option>No</option><option>A veces</option></select>
+    <label>¿Has recibido algún apoyo?</label>
+    <select name="apoyo_recibido"><option>Sí</option><option>No</option></select>
+    <label>¿En qué necesitas apoyo?</label>
+    <textarea name="ayuda_necesaria" rows="3" required></textarea>
+    <label>Comentarios adicionales</label>
+    <textarea name="comentarios" rows="2"></textarea>
+    <button type="submit">Enviar seguimiento</button>
+  </form>
+</div>
+{% endblock %}

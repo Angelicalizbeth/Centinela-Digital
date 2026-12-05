@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block titulo %}Caso {{ r.folio }} — Centinela Digital{% endblock %}
+{% block encabezado %}Atención del caso {{ r.folio }} ({{ r.tipo_violencia }}){% endblock %}
+{% block subtitulo %}<p><a href="{{ url_for('panel') }}">← Volver al panel de personal</a></p>{% endblock %}
+
+{% block contenido %}
+<div class="c" style="margin-bottom:1rem; border-left:5px solid var(--purple-900);">
+  <h3>Avisos directos para el usuario (se reflejan en Estado del caso)</h3>
+  <p style="margin-bottom:0.65rem;">Selecciona un botón para notificar al usuario el avance de su reporte:</p>
+  <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+    <form method="POST" action="{{ url_for('caso_aviso_usuario', rid=r.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="aviso" value="leido">
+      <button type="submit" class="{{ 'btn' if not r.leido else 'btn--secundario' }}" style="margin:0;">
+        {{ '✓ Caso ya leído' if r.leido else 'Marcar: Caso leído' }}
+      </button>
+    </form>
+
+    <form method="POST" action="{{ url_for('caso_aviso_usuario', rid=r.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="aviso" value="haciendo_algo">
+      <button type="submit" class="{{ 'btn' if not r.accion_tomada else 'btn--secundario' }}" style="margin:0;">
+        {{ '✓ Ya se está haciendo algo' if r.accion_tomada else 'Avisar: Ya se está haciendo algo' }}
+      </button>
+    </form>
+
+    <form method="POST" action="{{ url_for('caso_aviso_usuario', rid=r.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="aviso" value="canalizado">
+      <button type="submit" class="{{ 'btn' if not r.canalizado else 'btn--secundario' }}" style="margin:0;">
+        {{ '✓ Caso canalizado' if r.canalizado else 'Avisar: Caso canalizado' }}
+      </button>
+    </form>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+  <div class="c">
+    <h3>1. Información general y del denunciante</h3>
+    <p><strong>Tipo de violencia:</strong> <span class="badge-info">{{ r.tipo_violencia }}</span></p>
+    <p><strong>Validación:</strong>
+      {% if r.validado == 1 %}<span class="badge-exito">Validado</span>
+      {% elif r.validado == 2 %}<span class="badge-error">No procedente</span>
+      {% else %}<span class="badge-advertencia">Pendiente de validar</span>{% endif %}
+    </p>
+    <p><strong>Estatus:</strong> {{ r.estado }} · <strong>Riesgo:</strong> <span class="{{ 'alto' if r.riesgo == 'Alto' }}">{{ r.riesgo }}</span></p>
+    <p><strong>Institución:</strong> {{ r.institucion }}</p>
+    <p><strong>Denunciante:</strong> {{ r.nombre }} {{ r.apellido_paterno or '' }} {{ r.apellido_materno or '' }}</p>
+    {% if r.edad or r.sexo or r.ocupacion %}
+      <p><strong>Perfil:</strong> Edad: {{ r.edad or 'N/D' }} · Sexo: {{ r.sexo or 'N/D' }} · Ocupación: {{ r.ocupacion or 'N/D' }}</p>
+    {% endif %}
+    {% if r.telefono or r.correo_contacto %}
+      <p><strong>Contacto:</strong> {{ r.telefono or '' }} {{ r.correo_contacto or '' }}</p>
+    {% endif %}
+    <p><strong>Responsable:</strong> {{ r.asignado or 'Sin asignar' }}</p>
+    <p><strong>Descripción de los hechos:</strong><br>{{ r.descripcion }}</p>
+  </div>
+
+  <div class="c">
+    <h3>2. Validación administrativa del caso</h3>
+    <form method="POST" action="{{ url_for('caso_validar', rid=r.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Dictamen de validación</label>
+      <select name="decision">
+        <option value="1" {{ 'selected' if r.validado == 1 }}>Validar caso para atención</option>
+        <option value="2" {{ 'selected' if r.validado == 2 }}>Marcar como no procedente</option>
+      </select>
+      <label>Observación de validación</label>
+      <textarea name="nota" rows="2" placeholder="Motivo o confirmación de validación..."></textarea>
+      <button type="submit">Guardar validación</button>
+    </form>
+
+    <hr style="border:0; border-top:1px solid var(--neutral-mid); margin:1rem 0;">
+
+    <h3>3. Actualizar estatus de atención</h3>
+    <form method="POST" action="{{ url_for('caso_estado', rid=r.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <select name="estado">{% for e in estados %}<option {{ 'selected' if e == r.estado }}>{{ e }}</option>{% endfor %}</select>
+      <textarea name="nota" rows="2" placeholder="Nota de avance o resolución (obligatoria al concluir)."></textarea>
+      <button type="submit">Actualizar estatus</button>
+    </form>
+  </div>
+
+  <div class="c">
+    <h3>4. Asignar responsable y canalizar</h3>
+    <form method="POST" action="{{ url_for('caso_asignar', rid=r.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Asignar a personal</label>
+      <select name="asignado_a">
+        {% for p in personal %}<option value="{{ p.id }}" {{ 'selected' if p.id == r.asignado_a }}>{{ p.nombre }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn--secundario">Asignar</button>
+    </form>
+
+    <form method="POST" action="{{ url_for('caso_canalizar', rid=r.id) }}" style="margin-top:0.75rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Canalizar a instancia</label>
+      <select name="instancia">
+        {% for d in directorio %}<option value="{{ d.id }}">{{ d.nombre }}</option>{% endfor %}
+      </select>
+      <input type="text" name="nota" placeholder="Detalle de canalización..." style="margin-top:0.4rem;">
+      <button type="submit" class="btn--secundario">Registrar canalización</button>
+    </form>
+  </div>
+
+  <div class="c">
+    <h3>5. Evidencias adjuntas ({{ evidencias|length }})</h3>
+    {% for ev in evidencias %}
+      <p>
+        <strong>{{ ev.archivo_original or 'Sin archivo' }}</strong> — {{ ev.descripcion }}
+        {% if ev.archivo %}<br><a href="{{ url_for('ver_evidencia', nombre=ev.archivo) }}" target="_blank">Abrir archivo adjunto</a>{% endif %}
+      </p>
+    {% else %}
+      <p>No se adjuntaron evidencias en este reporte.</p>
+    {% endfor %}
+
+    <h3>6. Bitácora del caso</h3>
+    <form method="POST" action="{{ url_for('caso_nota', rid=r.id) }}" style="margin-bottom:0.75rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="text" name="nota" placeholder="Agregar nota interna..." required>
+      <button type="submit" class="btn--secundario">Guardar nota</button>
+    </form>
+    {% for b in linea %}
+      <p style="border-left:3px solid var(--purple-700); padding-left:0.6rem; font-size:0.88rem;">
+        <small>{{ b.fecha.strftime('%d/%m/%Y %H:%M') }} · {{ b.autor or 'Sistema' }}</small><br>
+        {{ b.detalle }}
+      </p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

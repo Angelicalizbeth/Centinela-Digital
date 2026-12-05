@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}Centinela Digital{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <div class="layout-centinela">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <a href="{{ url_for('inicio') }}" class="sidebar-logo-card">
+          <img src="{{ url_for('static', filename='imagenes/logo.jpeg') }}" alt="Centinela Digital" class="logo-oficial">
+        </a>
+        <button type="button" class="sidebar-toggle" id="btnSidebar" aria-label="Alternar menú">☰</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('inicio') }}" class="nav-item {{ 'is-active' if request.endpoint == 'inicio' }}">Inicio</a>
+
+        <details class="nav-accordion" open>
+          <summary class="nav-group">Atención y reportes</summary>
+          <div class="nav-subitems">
+            <a href="{{ url_for('reportar') }}" class="nav-item {{ 'is-active' if request.endpoint == 'reportar' }}">Reportar caso y evidencias</a>
+            <a href="{{ url_for('estado_caso') }}" class="nav-item {{ 'is-active' if request.endpoint == 'estado_caso' }}">Estado del caso</a>
+            <a href="{{ url_for('seguimiento') }}" class="nav-item {{ 'is-active' if request.endpoint == 'seguimiento' }}">Seguimiento / Apoyo</a>
+            <a href="{{ url_for('ubicacion') }}" class="nav-item {{ 'is-active' if request.endpoint == 'ubicacion' }}">Ubicación</a>
+          </div>
+        </details>
+
+        <details class="nav-accordion" open>
+          <summary class="nav-group">Investigación e información</summary>
+          <div class="nav-subitems">
+            <a href="{{ url_for('investigacion') }}" class="nav-item {{ 'is-active' if request.endpoint == 'investigacion' }}">Investigación</a>
+            <a href="{{ url_for('infografia') }}" class="nav-item {{ 'is-active' if request.endpoint == 'infografia' }}">Infografía: Estrés y violencia</a>
+            <a href="{{ url_for('violentometro') }}" class="nav-item {{ 'is-active' if request.endpoint == 'violentometro' }}">Violentómetro</a>
+            <a href="{{ url_for('violencia') }}" class="nav-item {{ 'is-active' if request.endpoint == 'violencia' }}">Tipos de violencia</a>
+          </div>
+        </details>
+
+        <details class="nav-accordion" open>
+          <summary class="nav-group">Orientación y ayuda</summary>
+          <div class="nav-subitems">
+            <a href="{{ url_for('directorio') }}" class="nav-item {{ 'is-active' if request.endpoint == 'directorio' }}">Directorio de ayuda</a>
+            <a href="{{ url_for('instituciones') }}" class="nav-item {{ 'is-active' if request.endpoint == 'instituciones' }}">Instituciones</a>
+            <a href="{{ url_for('contacto_emergencia') }}" class="nav-item {{ 'is-active' if request.endpoint == 'contacto_emergencia' }}">Contacto de emergencia</a>
+            <a href="{{ url_for('contacto') }}" class="nav-item {{ 'is-active' if request.endpoint == 'contacto' }}">Contacto</a>
+          </div>
+        </details>
+
+        <details class="nav-accordion" open>
+          <summary class="nav-group">Cuenta y administración</summary>
+          <div class="nav-subitems">
+            {% if session.get('uid') %}
+              <div class="nav-user">Hola, {{ session.get('nombre') }} ({{ session.get('rol') }})</div>
+              {% if session.get('rol') in ('orientador', 'admin') %}
+                <a href="{{ url_for('panel') }}" class="nav-item {{ 'is-active' if request.endpoint in ('panel', 'caso') }}">Panel de administración</a>
+              {% endif %}
+              <a href="{{ url_for('logout') }}" class="nav-item">Cerrar sesión</a>
+            {% else %}
+              <a href="{{ url_for('login') }}" class="nav-item {{ 'is-active' if request.endpoint == 'login' }}">Iniciar sesión</a>
+              <a href="{{ url_for('registro') }}" class="nav-item {{ 'is-active' if request.endpoint == 'registro' }}">Registrarse</a>
+              <a href="{{ url_for('personal_login') }}" class="nav-item {{ 'is-active' if request.endpoint in ('personal_login', 'personal_registro') }}">Personal / Admin</a>
+            {% endif %}
+          </div>
+        </details>
+      </nav>
+
+      <div class="sidebar-alert-911">
+        Si estás en peligro,<br><strong>llama al 911</strong>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar-header">
+        <div class="topbar-brand-mobile">
+          <img src="{{ url_for('static', filename='imagenes/logo.jpeg') }}" alt="Centinela Digital">
+        </div>
+        <div style="flex:1;">
+          <h1>{% block encabezado %}Centinela Digital{% endblock %}</h1>
+          {% block subtitulo %}{% endblock %}
+        </div>
+        <div class="topbar-actions" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          {% if session.get('uid') %}
+            {% if session.get('rol') in ('orientador', 'admin') %}
+              <a href="{{ url_for('panel') }}" class="btn">Panel Admin</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="btn btn--secundario">Cerrar sesión</a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn">Iniciar sesión</a>
+            <a href="{{ url_for('registro') }}" class="btn btn--secundario">Registrarse</a>
+            <a href="{{ url_for('personal_login') }}" class="btn btn--secundario">Personal</a>
+          {% endif %}
+        </div>
+      </header>
+
+      <main class="main-body">
+        {% block contenido %}{% endblock %}
+      </main>
+
+      <footer class="pie-editorial">
+        <span>Centinela Digital — Tu voz cuenta, juntos nos protegemos</span>
+        <a href="{{ url_for('privacidad') }}">Aviso de privacidad</a>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const btn = document.getElementById("btnSidebar");
+    const sb = document.getElementById("sidebar");
+    if (btn && sb) {
+      btn.addEventListener("click", () => sb.classList.toggle("is-collapsed"));
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión — Centinela Digital{% endblock %}
+{% block encabezado %}Iniciar sesión{% endblock %}
+{% block subtitulo %}<p>Accede con tu cuenta de estudiante o usuario registrado.</p>{% endblock %}
+{% block contenido %}
+<div class="formulario">
+  <form action="{{ url_for('validar_login') }}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Correo electrónico</label>
+    <input type="email" name="correo" required>
+    <label>Contraseña</label>
+    <input type="password" name="contraseña" required>
+    <button type="submit">Entrar</button>
+  </form>
+  <p style="margin-top:1rem;">¿Aún no tienes cuenta? <a href="{{ url_for('registro') }}">Regístrate aquí</a></p>
+</div>
+{% endblock %}

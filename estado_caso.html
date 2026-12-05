@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block titulo %}Estado del caso — Centinela Digital{% endblock %}
+{% block encabezado %}Consultar estado del caso{% endblock %}
+{% block subtitulo %}<p>Ingresa tu folio o revisa los reportes asociados a tu cuenta.</p>{% endblock %}
+
+{% block contenido %}
+<div class="formulario">
+  <form action="{{ url_for('estado_caso') }}" method="GET">
+    <label>Folio del reporte</label>
+    <input type="text" name="folio" value="{{ folio or '' }}" placeholder="Ejemplo: CD-1A2B3C4D" required>
+    <button type="submit">Consultar estado</button>
+  </form>
+</div>
+
+{% if mis_reportes %}
+<div class="c" style="margin-top:1rem;">
+  <h3>Mis reportes registrados con esta cuenta</h3>
+  <table>
+    <tr><th>Folio</th><th>Tipo</th><th>Aviso del personal</th><th>Estado</th><th>Acción</th></tr>
+    {% for m in mis_reportes %}
+    <tr>
+      <td><strong>{{ m.folio }}</strong></td>
+      <td>{{ m.tipo_violencia }}</td>
+      <td>
+        {{ 'Leído · ' if m.leido }}{{ 'Atendiéndose · ' if m.accion_tomada }}{{ 'Canalizado' if m.canalizado }}
+        {% if not m.leido and not m.accion_tomada and not m.canalizado %}En espera de revisión{% endif %}
+      </td>
+      <td>{{ m.estado }}</td>
+      <td><a href="{{ url_for('estado_caso', folio=m.folio) }}" class="btn btn--secundario">Ver detalle</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+{% if folio %}
+<div class="c" style="margin-top:1rem; max-width:680px;">
+  {% if reporte %}
+    <h3>Folio: {{ reporte.folio }}</h3>
+    <p><strong>Notificaciones del personal sobre tu caso:</strong></p>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+      <span class="{{ 'badge-exito' if reporte.leido else 'badge-advertencia' }}">
+        {{ '✓ Tu caso ya fue leído' if reporte.leido else 'Pendiente de lectura' }}
+      </span>
+      <span class="{{ 'badge-info' if reporte.accion_tomada else 'badge-advertencia' }}">
+        {{ '✓ Ya se está haciendo algo en tu caso' if reporte.accion_tomada else 'Sin acción reportada aún' }}
+      </span>
+      <span class="{{ 'badge-exito' if reporte.canalizado else 'badge-advertencia' }}">
+        {{ '✓ Tu caso ya fue canalizado' if reporte.canalizado else 'No canalizado aún' }}
+      </span>
+    </div>
+
+    <p><strong>Estado actual de atención:</strong> <span class="badge-info">{{ reporte.estado }}</span></p>
+    <p><strong>Tipo de violencia:</strong> {{ reporte.tipo_violencia }} · <strong>Plantel:</strong> {{ reporte.institucion }}</p>
+    <p><strong>Fecha de registro:</strong> {{ reporte.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</p>
+
+    {% if linea %}
+      <h4>Historial de atención</h4>
+      {% for item in linea %}
+        <p style="border-left:3px solid var(--purple-700); padding-left:0.65rem;">
+          <small>{{ item.fecha.strftime('%d/%m/%Y %H:%M') }}</small><br>
+          {{ item.detalle }}
+        </p>
+      {% endfor %}
+    {% endif %}
+
+    {% if evidencias %}
+      <h4>Evidencias adjuntas ({{ evidencias|length }})</h4>
+      <ul>
+        {% for ev in evidencias %}
+          <li>{{ ev.archivo_original or 'Sin archivo' }} — {{ ev.descripcion }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% else %}
+    <p>No se encontró ningún caso con el folio <strong>{{ folio }}</strong>.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Directorio de ayuda — Centinela Digital{% endblock %}
+{% block encabezado %}Directorio de ayuda{% endblock %}
+{% block subtitulo %}<p>Instancias gratuitas y confidenciales de atención. En peligro inmediato llama al 911.</p>{% endblock %}
+{% block contenido %}
+<div style="overflow-x:auto;">
+  <table>
+    <tr><th>Instancia</th><th>Ámbito</th><th>Teléfono</th><th>Descripción</th></tr>
+    {% for d in directorio %}
+    <tr>
+      <td><strong>{{ d.nombre }}</strong></td>
+      <td>{{ d.ambito }}</td>
+      <td>{{ d.tel or 'Atención local' }}</td>
+      <td>{{ d.desc }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

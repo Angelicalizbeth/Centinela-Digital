@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Registrarse — Centinela Digital{% endblock %}
+{% block encabezado %}Crear cuenta de usuario{% endblock %}
+{% block subtitulo %}<p>Regístrate para dar seguimiento rápido al estado de tus reportes.</p>{% endblock %}
+{% block contenido %}
+<div class="formulario">
+  <form action="{{ url_for('registrar_usuario') }}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Nombre completo</label>
+    <input type="text" name="nombre" required>
+    <label>Correo electrónico</label>
+    <input type="email" name="correo" required>
+    <label>Contraseña (mínimo 6 caracteres)</label>
+    <input type="password" name="contraseña" minlength="6" required>
+    <button type="submit">Crear cuenta</button>
+  </form>
+  <p style="margin-top:1rem;">¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a></p>
+</div>
+{% endblock %}

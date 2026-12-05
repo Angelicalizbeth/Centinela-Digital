@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block titulo %}Reportar caso y evidencias — Centinela Digital{% endblock %}
+{% block encabezado %}Reportar caso, datos y evidencias{% endblock %}
+{% block subtitulo %}<p>Un solo formulario para registrar el incidente, tus datos opcionales y adjuntar evidencias.</p>{% endblock %}
+
+{% block contenido %}
+<div class="formulario" style="max-width: 760px;">
+  <form action="{{ url_for('guardar') }}" method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <h3>1. Datos del denunciante (opcional si deseas reporte anónimo)</h3>
+    <label>
+      <input type="checkbox" name="anonimo" id="chkAnonimo" value="1" style="width:auto;">
+      Quiero reportar de forma anónima
+    </label>
+
+    <div id="bloqueDenunciante" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem;">
+      <div><label>Nombre(s)</label><input type="text" name="nombre" id="campoNombre" value="{{ session.get('nombre', '') }}"></div>
+      <div><label>Apellido paterno</label><input type="text" name="apellido_paterno"></div>
+      <div><label>Apellido materno</label><input type="text" name="apellido_materno"></div>
+      <div><label>Edad</label><input type="number" name="edad" min="5" max="99"></div>
+      <div>
+        <label>Sexo</label>
+        <select name="sexo">
+          <option value="">Prefiero no decir</option>
+          <option>Femenino</option>
+          <option>Masculino</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div><label>Teléfono de contacto</label><input type="text" name="telefono"></div>
+      <div><label>Correo electrónico</label><input type="email" name="correo_contacto"></div>
+      <div><label>Rol / Ocupación</label><input type="text" name="ocupacion" placeholder="Estudiante, docente, tutor..."></div>
+    </div>
+
+    <hr style="border:0; border-top:1px solid var(--neutral-mid); margin:0.75rem 0;">
+
+    <h3>2. Descripción del caso</h3>
+    <label>Institución o plantel</label>
+    <input type="text" name="institucion" required>
+
+    <label>Tipo de violencia</label>
+    <select name="tipo" required>
+      {% for t in tipos %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+    </select>
+
+    <label>Nivel en el Violentómetro (opcional)</label>
+    <select name="nivel">
+      <option value="">No lo sé</option>
+      {% for n in niveles %}<option value="{{ loop.index }}">{{ loop.index }} · {{ n }}</option>{% endfor %}
+    </select>
+
+    <label>Descripción detallada de lo ocurrido</label>
+    <textarea name="descripcion" rows="4" required placeholder="Describe qué ocurrió, cuándo y quiénes estuvieron involucrados."></textarea>
+
+    <hr style="border:0; border-top:1px solid var(--neutral-mid); margin:0.75rem 0;">
+
+    <h3>3. Subir evidencias (opcional)</h3>
+    <label>Archivo de evidencia (imagen, PDF, audio, video o documento)</label>
+    <input type="file" name="archivo">
+
+    <label>Descripción de la evidencia</label>
+    <input type="text" name="descripcion_evidencia" placeholder="Ejemplo: Captura de mensajes, fotografía, documento...">
+
+    <label style="margin-top:0.5rem;">
+      <input type="checkbox" name="acepto" value="1" style="width:auto;" required>
+      Acepto el <a href="{{ url_for('privacidad') }}" target="_blank">aviso de privacidad</a>.
+    </label>
+
+    <button type="submit">Enviar reporte completo</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const chk = document.getElementById("chkAnonimo");
+  const bloque = document.getElementById("bloqueDenunciante");
+  const nombre = document.getElementById("campoNombre");
+  chk.addEventListener("change", () => {
+    bloque.style.display = chk.checked ? "none" : "grid";
+    nombre.required = !chk.checked;
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Registro de Personal — Centinela Digital{% endblock %}
+{% block encabezado %}Registro de Personal / Administrador{% endblock %}
+{% block subtitulo %}<p>Ingresa el código institucional (por defecto: CENTINELA2026).</p>{% endblock %}
+{% block contenido %}
+<div class="formulario">
+  <form action="{{ url_for('personal_registrar') }}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Nombre completo</label>
+    <input type="text" name="nombre" required>
+    <label>Correo institucional</label>
+    <input type="email" name="correo" required>
+    <label>Contraseña (mínimo 8 caracteres)</label>
+    <input type="password" name="contraseña" minlength="8" required>
+    <label>Código institucional</label>
+    <input type="password" name="codigo" required>
+    <button type="submit">Registrar personal</button>
+  </form>
+</div>
+{% endblock %}

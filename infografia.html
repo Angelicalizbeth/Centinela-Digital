@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block titulo %}Estrés y violencia{% endblock %}
+{% block encabezado %} Estrés crónico y violencia{% endblock %}
+{% block subtitulo %}<p>Infografía y reporte de investigación: qué le pasa al cuerpo cuando se vive violencia.</p>{% endblock %}
+{% block contenido %}
+<div class="inv">
+<div class="c"><img src="{{ url_for('static', filename='imagenes/infografía.jpeg') }}" alt="Infografía: estrés crónico en situaciones de violencia"></div>
+
+<div class="c">
+<h3>Reporte de investigación</h3>
+<p><strong>Tema:</strong> reacciones del cuerpo humano ante el estrés que provoca vivir situaciones de violencia.</p>
+<p><strong>Resumen.</strong>Ante una amenaza, el cuerpo se activa para defenderse. Eso es útil si dura poco. Cuando la violencia se repite y la persona vive con miedo o inseguridad, la alerta no se apaga y el estrés se vuelve crónico: afecta el corazón, las defensas, el sueño, el cerebro y el estado de ánimo. En niñas, niños y adolescentes puede además alterar el desarrollo cerebral y el aprendizaje.</p>
+</div>
+
+<div class="c">
+<h3>1. Estrés agudo y estrés crónico</h3>
+<p>El estrés agudo es una respuesta breve que ayuda a reaccionar ante un peligro. El estrés crónico aparece cuando la tensión dura semanas, meses o años, como ocurre con la violencia constante en el hogar, la escuela o la comunidad. Según Mayo Clinic, mantener activo el sistema de respuesta al estrés y exponerse por mucho tiempo al cortisol y otras hormonas puede alterar casi todos los procesos del cuerpo.</p>
+</div>
+
+<div class="c">
+<h3>2. Qué ocurre en el organismo</h3>
+<ol>
+<li><strong>Alarma.</strong>El hipotálamo, en la base del cerebro, detecta la amenaza y activa el sistema de alarma.</li>
+<li><strong>Hormonas.</strong>Las glándulas suprarrenales liberan adrenalina y cortisol (y el sistema nervioso libera noradrenalina). Es la respuesta de lucha o huida.</li>
+<li><strong>Efectos inmediatos.</strong>La adrenalina acelera el corazón, sube la presión y da energía. El cortisol eleva la glucosa en sangre y reduce funciones no urgentes, como la digestión y el crecimiento.</li>
+<li><strong>Regreso a la calma.</strong>Si la amenaza termina, los niveles hormonales bajan. Si la violencia continúa, el cuerpo permanece en alerta.</li>
+</ol>
+<p>Este eje cerebro–glándulas suele llamarse eje hipotálamo-hipófisis-suprarrenal (HPA).</p>
+</div>
+
+<div class="c">
+<h3>3. Efectos del estrés crónico por sistema</h3>
+<div style="overflow-x:auto">
+<table>
+<tr><th>Sistema</th><th>Qué puede pasar</th></tr>
+<tr><td>Corazón y circulación</td><td>Presión arterial alta, arritmias, inflamación de los vasos y mayor riesgo de infarto.</td></tr>
+<tr><td>Defensas (inmunológico)</td><td>Menos eficacia de las células defensivas: más infecciones y cicatrización lenta.</td></tr>
+<tr><td>Cerebro y memoria</td><td>Dificultad para concentrarse y aprender; inflamación que aumenta el riesgo de trastornos cognitivos.</td></tr>
+<tr><td>Ánimo y emociones</td><td>Ansiedad, depresión, irritabilidad, miedo constante.</td></tr>
+<tr><td>Sueño</td><td>Dificultad para dormir y descanso poco reparador.</td></tr>
+<tr><td>Músculos y dolor</td><td>Tensión muscular y dolores de cabeza por tensión.</td></tr>
+<tr><td>Digestión y metabolismo</td><td>Alteraciones digestivas y cambios en el azúcar en sangre.</td></tr>
+</table>
+</div>
+</div>
+
+<div class="c">
+<h3>4. En la niñez y la adolescencia</h3>
+<p>Cuando la violencia es grave o prolongada puede generar <strong>estrés tóxico</strong>: una activación sostenida del sistema de estrés que, según la OMS, puede alterar el desarrollo cerebral, la regulación emocional, la memoria y la capacidad de aprendizaje. La OPS explica que el estrés excesivo y repetido interfiere con la formación de circuitos neuronales saludables.</p>
+<p>A nivel mundial, la OMS estima que entre los niños expuestos a violencia alrededor del 40 % tiene afectaciones en su salud mental, 35 % desarrolla conductas agresivas, 30 % muestra bajo rendimiento escolar y 25 % deterioro en sus relaciones sociales. Estas cifras se retoman en reportes de prensa sobre el estudio de UNICEF y la OPS (2026).</p>
+</div>
+
+<div class="c">
+<h3>5. Señales de alerta</h3>
+<ul>
+<li>Palpitaciones, dolores de cabeza frecuentes, tensión en el cuello y la espalda.</li>
+<li>Problemas para dormir, cansancio constante, cambios en el apetito.</li>
+<li>Miedo, tristeza, irritabilidad o aislamiento.</li>
+<li>Bajo rendimiento escolar, faltas o rechazo a ir a la escuela.</li>
+</ul>
+<p>Si hay dolor de pecho o falta de aire, se debe acudir con un médico para descartar un problema cardíaco real.</p>
+</div>
+
+<div class="c">
+<h3>6. Qué ayuda</h3>
+<ul>
+<li>Buscar apoyo de familiares, amistades o personas de confianza.</li>
+<li>Pedir atención psicológica o médica.</li>
+<li>Hacer ejercicio y técnicas de relajación; dormir bien y alimentarse de forma saludable.</li>
+<li>Denunciar la violencia y acudir a instituciones especializadas (<a href="/directorio">Directorio de ayuda</a>).</li>
+</ul>
+<a href="/violentometro"><button>Probar el violentómetro</button></a>
+<a href="/reportar"><button>Reportar un caso</button></a>
+</div>
+
+<div class="c">
+<h3>Conclusión</h3>
+<p>La violencia no solo deja heridas visibles: mantiene al cuerpo en alerta y, con el tiempo, daña la salud física y mental. Pedir ayuda a tiempo puede evitar que el estrés crónico cause daños mayores.</p>
+<p><small>Información educativa; no sustituye la valoración de una persona profesional de la salud.</small></p>
+</div>
+
+<div class="c fuentes">
+<h3>Fuentes consultadas</h3>
+<ol>
+<li>Mayo Clinic. «El estrés crónico es un riesgo para la salud». <a href="https://www.mayoclinic.org/es/healthy-lifestyle/stress-management/in-depth/stress/art-20046037" target="_blank">mayoclinic.org</a></li>
+<li>Infobae (27-nov-2026). «El cuerpo bajo presión constante: así el estrés crónico daña cada sistema del organismo». <a href="https://www.infobae.com/salud/2026/11/27/el-cuerpo-bajo-presion-constante-asi-el-estres-cronico-dana-cada-sistema-del-organismo-segun-expertos/" target="_blank">infobae.com</a></li>
+<li>El Imparcial (28-ene-2026). «Estrés crónico: cómo afecta al cuerpo y qué se puede hacer para reducir sus riesgos» (cita a la Revista Finlay). <a href="https://www.elimparcial.com/locurioso/2026/01/28/estres-cronico-como-afecta-al-cuerpo-y-que-se-puede-hacer-para-reducir-sus-riesgos/" target="_blank">elimparcial.com</a></li>
+<li>Houston Methodist. «¿Cómo afecta el estrés crónico al cuerpo?». <a href="https://www.houstonmethodist.org/es/why-choose-houston-methodist/blog/2020/nov/how-does-chronic-stress-affect-your-body/" target="_blank">houstonmethodist.org</a></li>
+<li>Luzardo-Zschaeck, L. Estrés crónico y sistema inmunológico. Revista GEN (SciELO Venezuela). <a href="https://ve.scielo.org/pdf/gen/v79n2/2477-975X-gen-79-02-95.pdf" target="_blank">scielo.org</a></li>
+<li>OPS/OMS y UNICEF. «Violencia contra niños, niñas y adolescentes» (presentación, 2018). <a href="https://paho.org/sites/default/files/Foro-sobre-violencia-contra-ninos-y-ninas-Rep-Dom-Abril-4-y-5-de-2018.pdf" target="_blank">paho.org</a></li>
+<li>Acento (2026). «Crecer sin protección…», sobre el informe de UNICEF y OPS y datos de la OMS. <a href="https://acento.com.do/actualidad/crecer-sin-proteccion-la-ninez-en-republica-dominicana-enfrenta-niveles-de-violencia-por-encima-del-promedio-regional-9662767.html" target="_blank">acento.com.do</a></li>
+</ol>
+</div>
+</div>
+{% endblock %}

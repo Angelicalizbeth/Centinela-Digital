@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block titulo %}Violentómetro{% endblock %}
+{% block encabezado %} Violentómetro{% endblock %}
+{% block subtitulo %}<p>Toca un nivel del termómetro para ver ejemplos y qué hacer. Nada se guarda ni se envía.</p>{% endblock %}
+{% block contenido %}
+<style>
+.vm{max-width:440px;margin:18px auto;padding:0 12px}
+.vm-board{background:#0b0b0b;border-radius:200px 200px 16px 16px;padding:22px 12px 18px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.vm-board svg{display:block;width:100%;height:auto}
+.vm-row{display:flex;gap:8px;align-items:flex-end;margin-top:6px}
+.vm-title{writing-mode:vertical-rl;text-orientation:upright;font:900 24px Arial;line-height:1;letter-spacing:3px;white-space:nowrap;padding:0 4px}
+.vm-th{flex:1;display:flex;flex-direction:column;align-items:center}
+.vm .band,.vm .band:hover{display:block;width:100%;height:52px;margin:0;padding:0;border:0;border-radius:0;background:var(--c);color:#fff;font:bold 20px Arial;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.vm .band.on{outline:4px solid #fff;outline-offset:-4px}
+.vm-stem{width:62%}
+.vm-stem .band:first-child{border-radius:50% 50% 0 0 / 60% 60% 0 0}
+.vm-bulb{width:100%;overflow:hidden;border-radius:0 0 50% 50% / 0 0 100% 100%}
+.vm-bulb .band{height:62px}
+.vm-card{background:#fff;border-radius:12px;padding:14px 16px;margin-top:16px;box-shadow:0 2px 8px rgba(0,0,0,.15);text-align:left;border-left:10px solid #ccc}
+.vm-card h3{margin:0 0 6px}
+.vm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
+.vm .chip,.vm .chip:hover{width:auto;margin:0;padding:6px 11px;border-radius:16px;background:#fff;color:#3f2d86;border:2px solid #3f2d86;font-size:13px}
+.vm .chip.on,.vm .chip.on:hover{background:#3f2d86;color:#fff}
+.vm-li{margin:8px 0;padding:8px 10px;background:#f4f1fb;border-radius:8px}
+.vm-li b{display:inline-block;font-size:12px;background:#3f2d86;color:#fff;border-radius:10px;padding:2px 8px;margin-right:6px}
+.vm-act a button{width:auto;margin:10px 6px 0 0}
+.vm small{color:#555}
+</style>
+<div class="vm">
+<div class="vm-board">
+<svg id="gauge" viewBox="0 0 400 215"></svg>
+<div class="vm-row"><div class="vm-title" id="vt"></div><div class="vm-th" id="th"></div></div>
+</div>
+<div class="vm-card" id="info"></div>
+<p><small>Esta herramienta orienta, no sustituye la valoración de una persona profesional. <a href="/infografia">Ver infografía sobre estrés y violencia</a>.</small></p>
+</div>
+<script>
+var CL = ['', '#5b2a9b', '#1e90e6', '#2e8b3e', '#f7d117', '#f08a24', '#e53b3b', '#b0243f'];
+var TIPOS = {
+ 'Física': 'Uso de la fuerza o de objetos que dañan el cuerpo.',
+ 'Psicológica': 'Palabras o actitudes que dañan tu estabilidad emocional y tu autoestima.',
+ 'Económica': 'Control del dinero o de los recursos para limitar tu libertad.',
+ 'Patrimonial': 'Daño, retención o despojo de tus bienes y documentos.',
+ 'Sexual': 'Cualquier acto de naturaleza sexual sin tu consentimiento.',
+ 'Digital': 'Agresiones por celular, redes sociales o internet.',
+ 'Simbólica': 'Mensajes, imágenes o costumbres que normalizan la desigualdad y la discriminación.'
+};
+var N = [null,
+ ['Señales leves', 'No las normalices: platica con una persona de confianza.', [['Simbólica','Chistes o estereotipos por género, origen o apariencia'],['Psicológica','Burlas, apodos o ignorarte a propósito'],['Digital','Ofensas o burlas en chats y redes']]],
+ ['Control', 'Empieza el control. Pon límites y busca apoyo.', [['Psicológica','Celos y control de con quién hablas'],['Digital','Revisar tu celular o tus redes sin permiso'],['Económica','Cuestionar cada gasto que haces'],['Patrimonial','Esconder o tomar tus cosas sin permiso']]],
+ ['Desprecio y exclusión', 'Esto daña tu autoestima. Busca orientación escolar o de alguien de confianza.', [['Simbólica','Excluirte de actividades por tu género, origen o forma de ser'],['Psicológica','Humillarte en público o culparte de todo'],['Digital','Crear cuentas falsas o difundir rumores sobre ti']]],
+ ['Presión y vigilancia', 'La situación va en aumento. No la enfrentes en soledad.', [['Física','Empujones, jalones de cabello o pellizcos'],['Digital','Rastrear tu ubicación o exigir tus contraseñas'],['Económica','Quitarte tu dinero, beca o sueldo'],['Patrimonial','Retener tu celular o tus documentos personales'],['Sexual','Comentarios o miradas sexuales que te incomodan']]],
+ ['Daño y chantaje', 'Es momento de pedir ayuda y considerar reportar el caso.', [['Patrimonial','Romper o destruir tus pertenencias'],['Psicológica','Amenazar con hacerte daño o con abandonarte'],['Económica','Impedir que estudies o trabajes'],['Sexual','Presionarte para tener relaciones o enviar fotos íntimas'],['Digital','Chantajearte con tus fotos o tu información']]],
+ ['Violencia grave', 'Pide ayuda ya y reporta. Si estás en peligro, llama al 911.', [['Física','Golpes, bofetadas, patadas o encerrarte'],['Sexual','Tocamientos o besos sin tu permiso'],['Digital','Difundir fotos o videos íntimos sin tu consentimiento'],['Económica','Negarte dinero para comida, medicinas o transporte']]],
+ ['Riesgo extremo', 'Busca un lugar seguro y llama al 911 o pide ayuda a una persona adulta de confianza.', [['Física','Atacar con objetos o armas, o intentar asfixiar'],['Psicológica','Amenazas de muerte o de dañar a tus seres queridos'],['Sexual','Obligarte a un acto sexual con fuerza o amenazas'],['Patrimonial','Despojarte de tu casa o de tus propiedades']]]
+];
+var DIR = {{ directorio|tojson }};
+var nivel = 0, filtro = '';
+function instancias(tipos) {
+  var v = DIR.filter(function (d) { return d.id !== '911' && tipos.some(function (t) { return d.atiende.indexOf(t) >= 0; }); }).slice(0, 5);
+  if (nivel >= 6) v.unshift(DIR[0]);
+  return v;
+}
+function pt(a, r) { var t = a * Math.PI / 180; return (200 + r * Math.cos(t)).toFixed(1) + ',' + (205 + r * Math.sin(t)).toFixed(1); }
+function dibujaMedidor() {
+  var s = '', w = 180 / 7;
+  for (var i = 1; i <= 7; i++) {
+    var a0 = 180 + (i - 1) * w, a1 = a0 + w, m = (a0 + a1) / 2, p = pt(m, 140).split(',');
+    s += '<path d="M200,205 L' + pt(a0, 190) + ' A190,190 0 0 1 ' + pt(a1, 190) + ' Z" fill="' + CL[i] + '" stroke="#0b0b0b" stroke-width="3" style="cursor:pointer" onclick="ir(' + i + ')"/>' +
+         '<text x="' + p[0] + '" y="' + p[1] + '" text-anchor="middle" dominant-baseline="central" font-size="30" font-weight="bold" fill="#e8e8e8" stroke="#555" stroke-width=".8" pointer-events="none">' + i + '</text>';
+  }
+  s += '<g id="flecha" style="transform-origin:200px 205px;transition:transform .6s cubic-bezier(.3,1.4,.5,1);transform:rotate(-90deg)"><polygon points="200,100 224,132 210,132 210,205 190,205 190,132 176,132" fill="#111" stroke="#fff" stroke-width="2"/></g><circle cx="200" cy="205" r="9" fill="#ddd"/>';
+  document.getElementById('gauge').innerHTML = s;
+}
+function dibujaTermometro() {
+  function b(i) { return '<button class="band" id="b' + i + '" style="--c:' + CL[i] + '" onclick="ir(' + i + ')" aria-label="Nivel ' + i + '">' + i + '</button>'; }
+  document.getElementById('th').innerHTML = '<div class="vm-stem">' + [7,6,5,4,3].map(b).join('') + '</div><div class="vm-bulb">' + b(2) + b(1) + '</div>';
+  var t = 'VIOLENTÓMETRO', h = '';
+  for (var i = 0; i < t.length; i++) h += '<span style="color:' + (i % 2 ? '#d9c8f0' : '#8e4be8') + '">' + t[i] + '</span>';
+  document.getElementById('vt').innerHTML = h;
+}
+function ir(n) {
+  nivel = n; filtro = '';
+  document.getElementById('flecha').style.transform = 'rotate(' + ((180 + (n - .5) * 180 / 7) - 270) + 'deg)';
+  pinta();
+}
+function filtra(t) { filtro = t; pinta(); }
+function pinta() {
+  for (var i = 1; i <= 7; i++) document.getElementById('b' + i).className = 'band' + (i === nivel ? ' on' : '');
+  var c = document.getElementById('info');
+  if (!nivel) { c.style.borderLeftColor = '#ccc'; c.innerHTML = '<h3>Elige un nivel</h3><p>Del 1 al 7, la violencia va aumentando. Toca un color del termómetro o un número del medidor.</p>'; return; }
+  var d = N[nivel], h = '<h3>Nivel ' + nivel + ' · ' + d[0] + '</h3><p>' + d[1] + '</p><div class="vm-chips"><button class="chip' + (filtro ? '' : ' on') + '" onclick="filtra(\'\')">Todas</button>';
+  Object.keys(TIPOS).forEach(function (t) { h += '<button class="chip' + (filtro === t ? ' on' : '') + '" onclick="filtra(\'' + t + '\')">' + t + '</button>'; });
+  h += '</div>' + (filtro ? '<p><small>' + TIPOS[filtro] + '</small></p>' : '');
+  var l = d[2].filter(function (x) { return !filtro || x[0] === filtro; });
+  h += l.length ? l.map(function (x) { return '<div class="vm-li"><b>' + x[0] + '</b>' + x[1] + '</div>'; }).join('') : '<p><small>No hay ejemplos de este tipo en este nivel. Prueba con otro nivel.</small></p>';
+  var ins = instancias(l.map(function (x) { return x[0]; }));
+  if (ins.length) {
+    h += '<h3>A quién acudir</h3>' + ins.map(function (d) {
+      return '<div class="vm-li"><b>' + (d.tel ? '<a href="tel:' + d.tel.replace(/\s/g, '') + '" style="color:#fff">' + d.tel + '</a>' : 'Local') + '</b>' + d.nombre + ' — ' + d.desc + '</div>';
+    }).join('');
+  }
+  h += '<div class="vm-act">' + (nivel >= 4 ? '<a href="/reportar"><button>Reportar un caso</button></a><a href="/directorio"><button>Directorio de ayuda</button></a>' : '<a href="/violencia"><button>Tipos de violencia</button></a>') + '</div>';
+  c.style.borderLeftColor = CL[nivel]; c.innerHTML = h;
+}
+dibujaMedidor(); dibujaTermometro(); pinta();
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Centinela Digital — Inicio{% endblock %}
+{% block encabezado %}Centinela Digital{% endblock %}
+{% block subtitulo %}<p>Prevenir · Detectar · Canalizar — Plataforma escolar de atención y prevención de violencia.</p>{% endblock %}
+
+{% block contenido %}
+<div class="c" style="border-left: 5px solid var(--purple-900); background-color: var(--purple-100); margin-bottom: 1.5rem;">
+  <h2>Bienvenido a Centinela Digital</h2>
+  <p>Todas las herramientas de reporte, seguimiento, directorio y cuenta están disponibles en la <strong>barra lateral desplegable</strong>. Aquí al inicio puedes consultar directamente la investigación, la infografía y el documento PDF completo.</p>
+  <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;">
+    <a href="{{ url_for('reportar') }}" class="btn">Reportar caso y subir evidencias</a>
+    <a href="{{ url_for('estado_caso') }}" class="btn btn--secundario">Consultar estado del caso</a>
+  </div>
+</div>
+
+<h2>1. Investigación del proyecto</h2>
+<div class="c" style="margin-bottom: 1.5rem;">
+  <h3>Fundamentos sobre violencia escolar y detección temprana</h3>
+  <p>La violencia escolar —física, psicológica, digital o por exclusión— genera estrés crónico y afecta el desarrollo emocional, académico y físico de las y los estudiantes. Centinela Digital permite registrar incidentes de forma confidencial, identificar el nivel de riesgo y canalizar cada caso a Orientación, Trabajo Social o instancias especializadas.</p>
+  <a href="{{ url_for('investigacion') }}" class="btn">Leer investigación completa</a>
+</div>
+
+<h2>2. Infografía: Estrés crónico en situaciones de violencia</h2>
+<div class="c" style="margin-bottom: 1.5rem;">
+  <img src="{{ url_for('static', filename='imagenes/infografía.jpeg') }}" alt="Infografía: Estrés crónico en situaciones de violencia" style="max-width: 540px; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--neutral-mid);">
+  <div style="margin-top:0.75rem;">
+    <a href="{{ url_for('infografia') }}" class="btn btn--secundario">Ver análisis de la infografía</a>
+  </div>
+</div>
+
+<h2>3. Documento PDF de investigación: Estrés crónico en situaciones de violencia</h2>
+<div class="c">
+  <p>Consulta aquí mismo el documento PDF completo sobre las respuestas hormonales (adrenalina, noradrenalina, cortisol), afectaciones fisiológicas y estrategias de prevención.</p>
+  <iframe src="{{ url_for('static', filename='docs/Investigacion_estres.pdf') }}" width="100%" height="560" style="border: 1px solid var(--neutral-mid); border-radius: 6px;"></iframe>
+  <div style="margin-top:0.75rem;">
+    <a href="{{ url_for('static', filename='docs/Investigacion_estres.pdf') }}" download class="btn">Descargar PDF de investigación</a>
+  </div>
+</div>
+{% endblock %}

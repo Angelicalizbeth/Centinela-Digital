@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Ubicación del incidente — Centinela Digital{% endblock %}
+{% block encabezado %}Registrar ubicación del caso{% endblock %}
+{% block contenido %}
+<div class="formulario">
+  <form action="{{ url_for('guardar_ubicacion') }}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Folio del reporte (opcional)</label>
+    <input type="text" name="folio" placeholder="Ejemplo: CD-1A2B3C4D">
+    <label>Nombre del usuario</label>
+    <input type="text" name="nombre_usuario" value="{{ session.get('nombre', '') }}" required>
+    <label>Lugar o ubicación del incidente</label>
+    <input type="text" name="ubicacion" placeholder="Ejemplo: Patio principal, aula, exterior del plantel..." required>
+    <label>Referencia adicional</label>
+    <textarea name="referencia" rows="3" required></textarea>
+    <button type="submit">Guardar ubicación</button>
+  </form>
+</div>
+{% endblock %}

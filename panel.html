@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block titulo %}Panel de Personal y Administración — Centinela Digital{% endblock %}
+{% block encabezado %}Panel de Personal y Seguimiento de Casos{% endblock %}
+{% block subtitulo %}<p>Sesión activa: {{ session.get('nombre') }} ({{ session.get('rol') }}) — Los reportes nuevos aparecen directo aquí.</p>{% endblock %}
+
+{% block contenido %}
+<div class="c" style="margin-bottom:1rem;">
+  <h2>Resumen general</h2>
+  <p><strong>Por validación:</strong>
+    {% for x in por_validacion %}
+      {{ 'Validados' if x.k == 1 else ('No procedentes' if x.k == 2 else 'Pendientes de validar') }}: {{ x.n }}{{ ' · ' if not loop.last }}
+    {% else %}sin datos{% endfor %}
+  </p>
+  <p><strong>Por estatus:</strong> {% for x in por_estado %}{{ x.k }}: {{ x.n }}{{ ' · ' if not loop.last }}{% else %}sin datos{% endfor %}</p>
+  <p><strong>Por riesgo:</strong> {% for x in por_riesgo %}{{ x.k }}: {{ x.n }}{{ ' · ' if not loop.last }}{% else %}sin datos{% endfor %}</p>
+</div>
+
+{% if pendientes %}
+<div class="c" style="margin-bottom:1rem;">
+  <h2>Solicitudes de personal por aprobar</h2>
+  <table>
+    <tr><th>Nombre</th><th>Correo</th><th>Fecha</th><th>Acciones</th></tr>
+    {% for p in pendientes %}
+    <tr>
+      <td>{{ p.nombre }}</td>
+      <td>{{ p.correo }}</td>
+      <td>{{ p.fecha_creacion.strftime('%d/%m/%Y') }}</td>
+      <td style="display:flex; gap:0.4rem;">
+        <form method="POST" action="{{ url_for('gestionar_personal', uid=p.id, accion='aprobar') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" style="margin:0;">Aprobar</button>
+        </form>
+        <form method="POST" action="{{ url_for('gestionar_personal', uid=p.id, accion='rechazar') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn--secundario" style="margin:0;">Rechazar</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="c" style="margin-bottom:1rem;">
+  <h2>Bandeja directa de casos recientes (sin necesidad de buscar por folio)</h2>
+  <form method="GET" action="{{ url_for('panel') }}" style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-bottom:1rem;">
+    <select name="tipo" style="max-width:220px;">
+      <option value="">Todos los tipos de violencia</option>
+      {% for t in tipos %}<option value="{{ t }}" {{ 'selected' if f_tipo == t }}>{{ t }}</option>{% endfor %}
+    </select>
+    <select name="validacion" style="max-width:210px;">
+      <option value="">Todas las validaciones</option>
+      <option value="0" {{ 'selected' if f_validacion == '0' }}>Pendiente de validar</option>
+      <option value="1" {{ 'selected' if f_validacion == '1' }}>Validado</option>
+      <option value="2" {{ 'selected' if f_validacion == '2' }}>No procedente</option>
+    </select>
+    <select name="estado" style="max-width:190px;">
+      <option value="">Todos los estatus</option>
+      {% for e in estados %}<option {{ 'selected' if f_estado == e }}>{{ e }}</option>{% endfor %}
+    </select>
+    <select name="riesgo" style="max-width:190px;">
+      <option value="">Todos los riesgos</option>
+      {% for r in riesgos %}<option {{ 'selected' if f_riesgo == r }}>{{ r }}</option>{% endfor %}
+    </select>
+    <button type="submit" style="margin:0;">Filtrar</button>
+    <a href="{{ url_for('panel') }}" class="btn btn--secundario" style="margin:0;">Ver todos</a>
+  </form>
+
+  <div style="overflow-x:auto;">
+    <table>
+      <tr><th>Folio</th><th>Tipo de violencia</th><th>Aviso a usuario</th><th>Reportó</th><th>Riesgo</th><th>Estatus</th><th>Acción directa</th></tr>
+      {% for r in reportes %}
+      <tr>
+        <td><strong>{{ r.folio }}</strong><br><small>{{ r.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</small></td>
+        <td><span class="badge-info">{{ r.tipo_violencia }}</span></td>
+        <td>
+          {% if r.leido %}<span class="badge-exito">Leído</span>{% endif %}
+          {% if r.accion_tomada %}<span class="badge-info">En atención</span>{% endif %}
+          {% if r.canalizado %}<span class="badge-advertencia">Canalizado</span>{% endif %}
+          {% if not r.leido and not r.accion_tomada and not r.canalizado %}<small>Sin aviso aún</small>{% endif %}
+        </td>
+        <td>{{ r.nombre }}</td>
+        <td><span class="{{ 'alto' if r.riesgo == 'Alto' }}">{{ r.riesgo }}</span></td>
+        <td>{{ r.estado }}</td>
+        <td><a href="{{ url_for('caso', rid=r.id) }}" class="btn" style="margin:0;">Abrir caso</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">No hay casos registrados con esos filtros.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<div class="c" style="margin-bottom:1rem;">
+  <h2>Casos organizados por tipo de violencia</h2>
+  {% for tipo_nombre, lista_casos in por_tipo_agrupado.items() %}
+    <details style="margin-bottom:0.75rem; border:1px solid var(--neutral-mid); border-radius:6px; padding:0.65rem 0.85rem;">
+      <summary style="cursor:pointer; font-weight:700; color:var(--purple-900);">
+        {{ tipo_nombre }} ({{ lista_casos|length }})
+      </summary>
+      {% if lista_casos %}
+        <div style="overflow-x:auto; margin-top:0.6rem;">
+          <table>
+            <tr><th>Folio</th><th>Reportó</th><th>Plantel</th><th>Riesgo</th><th>Estado</th><th>Abrir</th></tr>
+            {% for c in lista_casos %}
+            <tr>
+              <td><strong>{{ c.folio }}</strong></td>
+              <td>{{ c.nombre }}</td>
+              <td>{{ c.institucion }}</td>
+              <td>{{ c.riesgo }}</td>
+              <td>{{ c.estado }}</td>
+              <td><a href="{{ url_for('caso', rid=c.id) }}" class="btn btn--secundario" style="margin:0;">Atender</a></td>
+            </tr>
+            {% endfor %}
+          </table>
+        </div>
+      {% else %}
+        <p style="margin:0.5rem 0 0; color:var(--text-muted); font-size:0.88rem;">Sin reportes guardados en este tipo de violencia.</p>
+      {% endif %}
+    </details>
+  {% endfor %}
+</div>
+
+{% if usuarios_activos %}
+<div class="c">
+  <h2>Gestión de cuentas del sistema</h2>
+  <div style="overflow-x:auto;">
+    <table>
+      <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acción</th></tr>
+      {% for u in usuarios_activos %}
+      <tr>
+        <td>{{ u.nombre }}</td>
+        <td>{{ u.correo }}</td>
+        <td>{{ u.rol }}</td>
+        <td>{{ 'Activo' if u.aprobado else 'Pendiente' }}</td>
+        <td>
+          {% if u.rol != 'admin' %}
+          <form method="POST" action="{{ url_for('gestionar_personal', uid=u.id, accion='hacer_admin') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn--secundario" style="margin:0;">Hacer Admin</button>
+          </form>
+          {% else %}Admin{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Acceso Personal y Administradores — Centinela Digital{% endblock %}
+{% block encabezado %}Acceso de Personal y Administradores{% endblock %}
+{% block subtitulo %}<p>Exclusivo para orientación escolar y administración autorizada.</p>{% endblock %}
+{% block contenido %}
+<div class="formulario">
+  <form action="{{ url_for('personal_validar_login') }}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Correo institucional</label>
+    <input type="email" name="correo" required>
+    <label>Contraseña</label>
+    <input type="password" name="contraseña" required>
+    <button type="submit">Ingresar al panel</button>
+  </form>
+  <p style="margin-top:1rem;">¿Eres personal nuevo? <a href="{{ url_for('personal_registro') }}">Solicitar registro institucional</a></p>
+</div>
+{% endblock %}

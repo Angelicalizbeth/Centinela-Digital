@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Contacto de emergencia — Centinela Digital{% endblock %}
+{% block encabezado %}Contacto de emergencia{% endblock %}
+{% block contenido %}
+<div class="formulario">
+  <form action="{{ url_for('guardar_contacto_emergencia') }}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Tu nombre</label>
+    <input type="text" name="nombre_usuario" value="{{ session.get('nombre', '') }}" required>
+    <label>Nombre del contacto de confianza</label>
+    <input type="text" name="nombre_contacto" required>
+    <label>Parentesco</label>
+    <input type="text" name="parentesco" placeholder="Mamá, papá, tutor, orientador..." required>
+    <label>Teléfono</label>
+    <input type="text" name="telefono" required>
+    <label>Correo electrónico (opcional)</label>
+    <input type="email" name="correo">
+    <button type="submit">Guardar contacto</button>
+  </form>
+</div>
+{% endblock %}

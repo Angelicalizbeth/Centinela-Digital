@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Tipos de violencia — Centinela Digital{% endblock %}
+{% block encabezado %}Tipos de violencia{% endblock %}
+{% block subtitulo %}<p>Identifica las distintas manifestaciones de violencia para actuar a tiempo.</p>{% endblock %}
+{% block contenido %}
+<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:1rem;">
+  <div class="c"><h3>Física</h3><p>Golpes, empujones, jalones, pellizcos o cualquier acción que cause daño corporal.</p></div>
+  <div class="c"><h3>Psicológica</h3><p>Insultos, humillaciones, amenazas, aislamiento, celos excesivos o desvalorización.</p></div>
+  <div class="c"><h3>Digital (Ciberacoso)</h3><p>Difusión de rumores, mensajes ofensivos, suplantación o compartir contenido íntimo sin permiso.</p></div>
+  <div class="c"><h3>Acoso escolar (Bullying)</h3><p>Agresiones repetidas e intencionales entre pares dentro o fuera del plantel.</p></div>
+  <div class="c"><h3>Sexual</h3><p>Comentarios, tocamientos, insinuaciones o actos sexuales sin consentimiento.</p></div>
+  <div class="c"><h3>Simbólica y discriminación</h3><p>Exclusión, estereotipos o trato desigual por género, origen, apariencia o condición.</p></div>
+</div>
+{% endblock %}
